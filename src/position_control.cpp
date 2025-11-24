@@ -69,14 +69,9 @@ void PositionControl::set_input_setpoint(const Eigen::Vector3f &position, const 
 
 bool PositionControl::update(const float dt)
 {
-   //bool valid = input_valid();
+   position_control();
+   velocity_control(dt);
 
-   //if (valid) {
-      position_control();
-      velocity_control(dt);
-   //}
-
-	//return valid && math::is_all_finite(accel_sp_) && math::is_all_finite(thrust_sp_);
    return true;
 }
 
@@ -99,7 +94,7 @@ void PositionControl::velocity_control(const float dt)
    vel_int_[0] = math::constrain(static_cast<float>(vel_int_.x()), -math::CONSTANTS_ONE_G, math::CONSTANTS_ONE_G);
 
    Eigen::Vector3f vel_error = vel_sp_ - vel_;
-   Eigen::Vector3f acc_sp_velocity = vel_error.cwiseProduct(gain_vel_p_) + vel_int_ - vel_dot_.cwiseProduct(gain_vel_d_);
+   Eigen::Vector3f acc_sp_velocity = vel_error.cwiseProduct(gain_vel_p_) + vel_int_ - vel_dot_.cwiseProduct(gain_vel_d_) + vel_sp_.cwiseProduct(Eigen::Vector3f(0.07, 0.07, 0.07));
 
 	math::add_nn_v(accel_sp_, acc_sp_velocity);
 
