@@ -27,6 +27,14 @@ HoverControlNode::HoverControlNode() : Node("ksp_hover_control")
    std::string ksp_host = get_parameter("ksp_host").as_string();
    int64_t rpc_port = get_parameter("ksp_rpc_port").as_int();
    int64_t stream_port = get_parameter("ksp_stream_port").as_int();
+
+   {
+      Client clinet("Hover", ksp_host, rpc_port, stream_port);
+      SpaceCenter sc(&clinet);
+      auto v = sc.active_vessel();
+      v.auto_pilot().engage();
+   }    
+
    client_ = new Client("Hover", ksp_host, rpc_port, stream_port);
 
    space_center_ = new SpaceCenter(client_);
